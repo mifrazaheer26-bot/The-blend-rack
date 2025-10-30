@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Blend Rack - Where Comfort Meets Class</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Custom Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        // Headings: Playfair Display
+                        'serif': ['Playfair Display', 'serif'],
+                        // Body text & Navigation: Poppins
+                        'sans': ['Poppins', 'sans-serif'], 
+                    },
+                    colors: {
+                        'brand-white': '#ffffff',
+                        'brand-black': '#0a0a0a',
+                        'brand-beige': '#f5f1ed', // Light beige for backgrounds
+                        'brand-beige-soft': '#f5f2ed', // Slightly softer beige for the mobile menu
+                        'brand-brown': '#b6a08d', // The main warm brown accent
+                        'brand-brown-dark': '#9c8a7a', // Hover for brown
+                        'brand-text': '#333333',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom Styles -->
+    <style>
+        body {
+            font-family: 'sans', sans-serif;
+            background-color: #ffffff;
+            color: #333333;
+        }
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'serif', serif;
+        }
+        
+        /* Removed Desktop Nav Link Styles - not needed with hamburger menu */
+        
+        /* Primary Button Styles */
+        .btn-primary {
+            @apply bg-brand-brown text-white font-medium py-3 px-8 rounded-full shadow-md transition-all duration-300 transform hover:scale-[1.03] hover:shadow-lg;
+        }
+        
+        /* General Page & Card Styles */
+        .page-content {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+        .category-card {
+            transition: box-shadow 0.3s ease, transform 0.3s ease;
+        }
+        .category-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 25px rgba(182, 160, 141, 0.4);
+        }
+
+        /* --- MOBILE MENU SIDEBAR STYLES (UPDATED FOR LEFT SLIDE) --- */
+        .mobile-menu-sidebar {
+            position: fixed;
+            top: 0;
+            left: 0; /* Changed from right: 0 */
+            width: 80vw; /* 80% width on mobile */
+            max-width: 320px; /* Max width on larger screens */
+            height: 100vh;
+            background-color: #f5f2ed; /* Soft beige background */
+            z-index: 60; /* Higher than header z-50 */
+            box-shadow: 4px 0 15px rgba(0, 0, 0, 0.1); /* Adjusted shadow for left slide */
+            transform: translateX(-100%); /* Changed from 100% to -100% (Start off-screen left) */
+            transition: transform 0.4s ease-in-out;
+            padding: 1.5rem; 
+        }
+
+        .mobile-menu-sidebar.open {
+            transform: translateX(0); /* Slide in */
+        }
+        
+        /* Mobile Menu Link Styles */
+        .menu-link {
+            @apply text-xl font-medium text-brand-black py-4 block relative;
+        }
+        .menu-link::after {
+            content: '';
+            @apply absolute bottom-2 left-0 w-0 h-[1px] bg-brand-brown transition-all duration-300;
+        }
+        .menu-link:hover::after {
+            @apply w-1/4; /* Soft underline effect */
+        }
+        
+    </style>
+</head>
+<body class="bg-brand-white">
+    
+    <!-- Header (Updated Structure: Menu | Logo | Cart) -->
+    <header class="bg-brand-white/90 sticky top-0 z-50 shadow-sm backdrop-blur-lg">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center relative">
+            
+            <!-- 1. Menu Button (Now visible on ALL sizes) -->
+            <button id="mobile-menu-btn" class="text-brand-black p-1">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+            </button>
+            
+            <!-- 2. Logo/Brand Name (Centered) -->
+            <a href="#" data-page="home" class="nav-link-logo absolute left-1/2 transform -translate-x-1/2">
+                <!-- Using brand text for centered flexibility -->
+                <h1 class="text-2xl font-serif font-bold text-brand-black/90">The Blend Rack</h1>
+            </a>
+            
+            <!-- 3. Cart Button -->
+            <div class="flex items-center space-x-4">
+                <button id="cart-button" class="relative text-brand-black/80 hover:text-brand-black transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-bag"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                    <span id="cart-count" class="absolute -top-2 -right-2 bg-brand-brown text-white text-xs w-5 h-5 rounded-full flex items-center justify-center transition-all duration-300">0</span>
+                </button>
+            </div>
+            
+        </nav>
+    </header>
+
+    <!-- MOBILE MENU SIDEBAR (Off-canvas) -->
+    <div id="mobile-menu" class="mobile-menu-sidebar hidden">
+        <!-- Close Button (X icon) - Positioned on the right of the menu panel -->
+        <button id="close-menu-btn" class="absolute top-4 right-4 text-brand-black hover:text-brand-brown transition-colors p-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+        
+        <!-- Logo/Title in Menu -->
+        <a href="#" data-page="home" class="text-3xl font-bold flex items-center space-x-2 text-brand-black mb-8 pt-2" data-close-menu>
+            <h2 class="text-3xl font-serif font-bold text-brand-black">The Blend Rack</h2>
+        </a>
+
+        <!-- Menu Links (Updated to Home, Men, Women, About, Contact) -->
+        <nav class="flex flex-col space-y-2 border-t border-brand-beige-soft pt-4">
+            <a href="#" data-page="home" class="menu-link" data-close-menu>Home</a>
+            <a href="#" data-page="shop" data-filter="men" class="menu-link" data-close-menu>Men</a>
+            <a href="#" data-page="shop" data-filter="women" class="menu-link" data-close-menu>Women</a>
+            <a href="#" data-page="about" class="menu-link" data-close-menu>About</a>
+            <a href="#" data-page="contact" class="menu-link" data-close-menu>Contact</a>
+        </nav>
+        
+        <!-- Socials in Menu for good measure -->
+        <div class="mt-8 pt-4 border-t border-brand-beige-soft flex space-x-4">
+            <a href="#" class="text-brand-black/70 hover:text-brand-brown transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-instagram"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg></a>
+            <a href="#" class="text-brand-black/70 hover:text-brand-brown transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-facebook"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main>
+        
+        <!-- ======================= -->
+        <!-- Home Page Content       -->
+        <!-- ======================= -->
+        <div id="page-home" class="page-content">
+            <!-- Hero Banner: Full-screen, Minimal -->
+            <section class="min-h-[85vh] flex items-center justify-center bg-brand-beige relative overflow-hidden">
+                <!-- Model Image as background overlay -->
+                <img src="https://placehold.co/1800x1000/b6a08d/ffffff?text=Model+Wearing+Blend+Rack+Shirt" alt="Model wearing Blend Rack shirt" class="absolute inset-0 w-full h-full object-cover opacity-20 md:opacity-30">
+                <div class="text-center z-10 p-6 md:p-12 bg-white/50 backdrop-blur-sm rounded-lg shadow-xl">
+                    <h1 class="text-5xl md:text-7xl font-serif font-bold text-brand-black leading-tight mb-4">Elevate Your Everyday Look</h1>
+                    <p class="text-lg md:text-xl text-brand-text/90 mt-4 mb-10 max-w-xl mx-auto">Premium shirts for men & women — where comfort meets class.</p>
+                    <button data-page="shop" class="btn-primary text-xl">Shop Now</button>
+                </div>
+            </section>
+            
+            <!-- Category Cards: Men's, Women's, Unisex -->
+            <section class="container mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
+                <h2 class="text-3xl md:text-4xl font-serif font-bold text-center mb-12">Discover Our Collections</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    
+                    <!-- Men's Collection Card -->
+                    <div class="relative rounded-xl overflow-hidden shadow-lg category-card group">
+                        <img src="https://placehold.co/600x800/e0e0e0/333333?text=Men's+Collection" alt="Men's Collection" class="w-full h-full object-cover transform transition-transform duration-500 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-black/40 flex flex-col items-center justify-center p-6 text-white">
+                            <h3 class="text-3xl font-serif font-bold mb-2">Men's</h3>
+                            <p class="text-sm mb-4 opacity-80">Timeless staples for the modern man.</p>
+                            <button data-page="shop" data-filter="men" class="text-white font-medium border-b-2 border-brand-brown hover:border-white transition-colors duration-300">Explore</button>
+                        </div>
+                    </div>
+
+                    <!-- Women's Collection Card -->
+                    <div class="relative rounded-xl overflow-hidden shadow-lg category-card group">
+                        <img src="https://placehold.co/600x800/d4c8be/333333?text=Women's+Collection" alt="Women's Collection" class="w-full h-full object-cover transform transition-transform duration-500 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-black/40 flex flex-col items-center justify-center p-6 text-white">
+                            <h3 class="text-3xl font-serif font-bold mb-2">Women's</h3>
+                            <p class="text-sm mb-4 opacity-80">Effortless style and fluid silhouettes.</p>
+                            <button data-page="shop" data-filter="women" class="text-white font-medium border-b-2 border-brand-brown hover:border-white transition-colors duration-300">Explore</button>
+                        </div>
+                    </div>
+
+                    <!-- Unisex Collection Card -->
+                    <div class="relative rounded-xl overflow-hidden shadow-lg category-card group">
+                        <img src="https://placehold.co/600x800/f5f1ed/333333?text=Unisex+Collection" alt="Unisex Collection" class="w-full h-full object-cover transform transition-transform duration-500 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-black/40 flex flex-col items-center justify-center p-6 text-white">
+                            <h3 class="text-3xl font-serif font-bold mb-2">Unisex</h3>
+                            <p class="text-sm mb-4 opacity-80">Versatile fits for everyone.</p>
+                            <button data-page="shop" data-filter="unisex" class="text-white font-medium border-b-2 border-brand-brown hover:border-white transition-colors duration-300">Explore</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Why Choose Us Section -->
+            <section class="bg-brand-beige py-16 md:py-24">
+                <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                    <h2 class="text-3xl md:text-4xl font-serif font-bold text-center mb-16">The Blend Rack Difference</h2>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                        <!-- 100% Cotton -->
+                        <div class="p-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-cotton-boll mx-auto mb-4 text-brand-brown"><path d="M13.2 20.4 10 22v-4.2c0-1.2.9-2.2 2.1-2.4 1-.2 1.9.4 2.4 1.2Z"/><path d="M10.8 15.6 14 14v4.2c0 1.2-.9 2.2-2.1 2.4-1 .2-1.9-.4-2.4-1.2Z"/><path d="M13 14.8V9.6c0-1.2-.9-2.2-2.1-2.4-1-.2-1.9.4-2.4 1.2L7.6 10"/><path d="m11 9.2V4.4C11 3.2 12 2.2 13.1 2c1 .2 1.9.8 2.4 1.6l1 1.6"/><path d="M15.4 13.2 18.6 12c1.2-.4 2.4.6 2.4 1.8v4.4c0 1.2-.9 2.2-2.1 2.4-1 .2-1.9-.4-2.4-1.2Z"/></svg>
+                            <h3 class="text-xl font-semibold mb-1">Premium Fabric</h3>
+                            <p class="text-brand-text/80">Breathable and long-lasting quality cotton.</p>
+                        </div>
+                        
+                        <!-- Affordable Luxury -->
+                        <div class="p-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-gem mx-auto mb-4 text-brand-brown"><path d="M6 3h12l4 6-10 13L2 9l4-6Z"/><path d="M12 3v13"/><path d="M2 9h20"/></svg>
+                            <h3 class="text-xl font-semibold mb-1">Perfect Fit</h3>
+                            <p class="text-brand-text/80">Tailored comfort that moves with you.</p>
+                        </div>
+                        
+                        <!-- Local Craftsmanship -->
+                        <div class="p-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-scissors-square mx-auto mb-4 text-brand-brown"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="8" cy="8" r="2"/><path d="M9.4 10.6 5 15"/><path d="M14.6 13.4 19 18"/><circle cx="8" cy="16" r="2"/><circle cx="16" cy="8" r="2"/><path d="m10.6 14.6 3.8-3.8"/></svg>
+                            <h3 class="text-xl font-semibold mb-1">Expert Craftsmanship</h3>
+                            <p class="text-brand-text/80">Designed and finished with meticulous care.</p>
+                        </div>
+                        
+                        <!-- Easy Exchange -->
+                        <div class="p-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-refresh-cw mx-auto mb-4 text-brand-brown"><path d="M3 2v6h6"/><path d="M21 12A9 9 0 0 0 6 5.3L3 8"/><path d="M21 22v-6h-6"/><path d="M3 12a9 9 0 0 0 15 6.7l3-2.7"/></svg>
+                            <h3 class="text-xl font-semibold mb-1">Hassle-Free Returns</h3>
+                            <p class="text-brand-text/80">Easy and fast exchange policy.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Newsletter Sign-up -->
+            <section class="bg-brand-brown text-white py-16">
+                <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                    <h2 class="text-3xl md:text-4xl font-serif font-bold mb-4">Join The Rack</h2>
+                    <p class="text-lg mb-8">Get 10% off your first order and stay updated on new collections.</p>
+                    <form id="newsletter-form" class="flex flex-col md:flex-row justify-center max-w-lg mx-auto">
+                        <input type="email" id="newsletter-email" placeholder="Enter your email" required class="flex-grow w-full md:w-auto px-6 py-3 rounded-full text-brand-text mb-4 md:mb-0 md:mr-4 focus:outline-none focus:ring-2 focus:ring-brand-white">
+                        <button type="submit" class="bg-brand-black text-white font-medium py-3 px-8 rounded-full hover:bg-black/80 transition-colors">Subscribe</button>
+                    </form>
+                    <p id="newsletter-success" class="mt-4 text-green-300 hidden">Thanks for subscribing!</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- ======================= -->
+        <!-- Shop Page Content       -->
+        <!-- ======================= -->
+        <div id="page-shop" class="page-content hidden">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                <h1 class="text-4xl md:text-5xl font-serif font-bold text-center mb-4">Shop All</h1>
+                <p class="text-lg text-brand-text/80 text-center mb-12">Browse our curated collection of premium shirts.</p>
+                
+                <!-- Filters -->
+                <div class="flex justify-center space-x-4 mb-12">
+                    <button data-filter="all" class="filter-btn bg-brand-brown text-white py-2 px-6 rounded-full">All</button>
+                    <button data-filter="men" class="filter-btn bg-brand-beige text-brand-text py-2 px-6 rounded-full">Men</button>
+                    <button data-filter="women" class="filter-btn bg-brand-beige text-brand-text py-2 px-6 rounded-full">Women</button>
+                    <button data-filter="unisex" class="filter-btn bg-brand-beige text-brand-text py-2 px-6 rounded-full">Unisex</button>
+                </div>
+                
+                <!-- Product Grid -->
+                <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <!-- Products will be injected here by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ======================= -->
+        <!-- Product Page Content    -->
+        <!-- ======================= -->
+        <div id="page-product" class="page-content hidden">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                <!-- Back Button -->
+                <button data-page="shop" class="flex items-center text-brand-brown font-medium mb-8 hover:underline">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left mr-2"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+                    Back to Shop
+                </button>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-16">
+                    <!-- Column 1: Product Images (3/5 width) - Sticky on large screens -->
+                    <div class="lg:col-span-3 lg:sticky lg:top-24 h-fit">
+                        <div class="bg-brand-beige rounded-xl shadow-2xl overflow-hidden mb-4">
+                            <!-- Aspect ratio class added for better image handling -->
+                            <img id="product-main-image" src="https://placehold.co/600x800" alt="Product Image" class="w-full h-auto object-cover aspect-[3/4]">
+                        </div>
+                        <!-- Scrollable thumbnail bar for mobile/desktop -->
+                        <div id="product-thumbnail-grid" class="flex gap-2 no-scrollbar overflow-x-auto p-1">
+                            <!-- Thumbnails will be injected here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Column 2: Product Details (2/5 width) -->
+                    <div class="lg:col-span-2 pt-4">
+                        <div class="lg:max-w-md lg:mx-auto">
+                            <h1 id="product-title" class="text-4xl md:text-5xl font-serif font-bold mb-3 text-brand-black">Product Title</h1>
+                            <p class="text-sm text-brand-text/70 mb-2">SKU: TR-001</p>
+                            <p id="product-price" class="text-3xl text-brand-brown font-semibold mb-6 border-b border-brand-beige pb-3">PKR 0</p>
+                            
+                            <!-- Size Options -->
+                            <div class="mb-8">
+                                <label for="size-select" class="block text-sm font-medium text-brand-text mb-3">Select Size:</label>
+                                <div id="product-sizes" class="flex flex-wrap gap-3">
+                                    <!-- Sizes will be injected here -->
+                                </div>
+                            </div>
+                            
+                            <!-- Add to Cart -->
+                            <button id="add-to-cart-btn" class="btn-primary w-full text-lg mb-8 shadow-xl">Add to Cart</button>
+                            
+                            <!-- Delivery Info -->
+                            <div class="flex items-center text-brand-text/80 mb-8 p-3 bg-brand-beige rounded-lg">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-truck mr-2 text-brand-brown"><path d="M5 18H3c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2h-1a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2Z"/><path d="M7 18h10M19 18h1a2 2 0 0 0 2-2h-3.4c-1.1 0-2-.9-2-2V9c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h1"/><path d="M11 14h2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+                                <span>Free shipping on orders over PKR 2500</span>
+                            </div>
+                            
+                            <!-- Description -->
+                            <div>
+                                <h3 class="text-xl font-semibold mb-3 border-b border-brand-beige pb-2">Product Details</h3>
+                                <div id="product-description" class="text-brand-text/90 space-y-3 leading-relaxed">
+                                    <p>Loading description...</p>
+                                </div>
+                            </div>
+    
+                            <!-- Customer Reviews (Updated slightly for style) -->
+                            <div class="mt-12 pt-6 border-t border-brand-beige">
+                                <h3 class="text-xl font-semibold mb-4">Customer Ratings</h3>
+                                <div class="flex items-center mb-2">
+                                    <span class="text-yellow-500 text-2xl">★★★★</span><span class="text-yellow-200 text-2xl">★</span>
+                                    <span class="ml-3 text-brand-text/80 text-sm">(4.0 / 5) based on 4 reviews</span>
+                                </div>
+                                <div class="space-y-4 mt-4">
+                                    <!-- Static Reviews -->
+                                    <div class="border-b border-brand-beige pb-2">
+                                        <p class="font-semibold text-sm">Ali R. <span class="text-yellow-500 ml-2">★★★★★</span></p>
+                                        <p class="text-sm text-brand-text/80 mt-1">Great fit and amazing fabric. Highly recommend.</p>
+                                    </div>
+                                    <div class="border-b border-brand-beige pb-2">
+                                        <p class="font-semibold text-sm">Sana J. <span class="text-yellow-500 ml-2">★★★★☆</span></p>
+                                        <p class="text-sm text-brand-text/80 mt-1">Love the color, just wish it was a bit thicker.</p>
+                                    </div>
+                                </div>
+                                <button class="mt-4 text-brand-brown hover:underline text-sm">Read All Reviews</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ======================= -->
+        <!-- About Page Content      -->
+        <!-- ======================= -->
+        <div id="page-about" class="page-content hidden">
+            <div class="bg-brand-beige">
+                <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24 text-center">
+                    <h1 class="text-4xl md:text-5xl font-serif font-bold mb-4">About The Blend Rack</h1>
+                    <p class="text-lg md:text-xl text-brand-text/80 max-w-2xl mx-auto">"The Blend Rack was founded with one goal — to make premium-quality shirts accessible to everyone."</p>
+                </div>
+            </div>
+            
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                    <div class="space-y-6">
+                        <h2 class="text-3xl font-serif font-bold">Our Story</h2>
+                        <p class="text-brand-text/80 leading-relaxed">
+                            Every piece we create combines style, comfort, and craftsmanship. We saw a gap in the market for high-quality, minimal, and timeless shirts that didn't break the bank.
+                        </p>
+                        <p class="text-brand-text/80 leading-relaxed">
+                            From our thread to your wardrobe, it’s all about the perfect blend. We partner with local artisans and use only the finest fabrics, ensuring every shirt we sell is one we'd be proud to wear ourselves.
+                        </p>
+                    </div>
+                    <div>
+                        <img src="https://placehold.co/600x400/f5f1ed/b6a08d?text=Our+Workshop" alt="Our Workshop" class="rounded-lg shadow-xl w-full h-auto">
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-16 md:mt-24 text-center md:text-left">
+                    <div>
+                        <h3 class="text-2xl font-serif font-semibold mb-3 text-brand-brown">Our Mission</h3>
+                        <p class="text-brand-text/80">To deliver affordable luxury through premium-quality shirts that elevate your everyday style.</p>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-serif font-semibold mb-3 text-brand-brown">Our Vision</h3>
+                        <p class="text-brand-text/80">To redefine daily wear through minimal design, becoming a staple in wardrobes worldwide.</p>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-serif font-semibold mb-3 text-brand-brown">Our Values</h3>
+                        <ul class="text-brand-text/80 space-y-1 list-none p-0">
+                            <li>Quality</li>
+                            <li>Simplicity</li>
+                            <li>Trust</li>
+                            <li>Craftsmanship</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ======================= -->
+        <!-- Contact Page Content    -->
+        <!-- ======================= -->
+        <div id="page-contact" class="page-content hidden">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
+                <h1 class="text-4xl md:text-5xl font-serif font-bold text-center mb-4">Get in Touch</h1>
+                <p class="text-lg text-brand-text/80 text-center mb-12 max-w-xl mx-auto">Have a question, feedback, or a collaboration idea? We'd love to hear from you.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                    <!-- Contact Form -->
+                    <div class="bg-white p-8 rounded-xl shadow-lg border border-brand-beige">
+                        <form id="contact-form" class="space-y-6">
+                            <div>
+                                <label for="name" class="block text-sm font-medium text-brand-text">Full Name</label>
+                                <input type="text" id="name" name="name" required class="mt-1 block w-full px-4 py-3 bg-brand-beige border border-transparent rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-brown">
+                            </div>
+                            <div>
+                                <label for="email" class="block text-sm font-medium text-brand-text">Email</label>
+                                <input type="email" id="email" name="email" required class="mt-1 block w-full px-4 py-3 bg-brand-beige border border-transparent rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-brown">
+                            </div>
+                            <div>
+                                <label for="message" class="block text-sm font-medium text-brand-text">Message</label>
+                                <textarea id="message" name="message" rows="5" required class="mt-1 block w-full px-4 py-3 bg-brand-beige border border-transparent rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-brown"></textarea>
+                            </div>
+                            <div class="text-left">
+                                <button type="submit" class="btn-primary">Send Message</button>
+                            </div>
+                            <p id="contact-success" class="text-green-600 hidden">Thank you! Your message has been sent.</p>
+                        </form>
+                    </div>
+                    
+                    <!-- Contact Info -->
+                    <div class="space-y-6 pt-4">
+                        <div class="flex items-start">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-mail w-6 h-6 mr-4 text-brand-brown flex-shrink-0 mt-1"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                            <div>
+                                <h3 class="text-xl font-serif font-semibold">Email</h3>
+                                <p class="text-brand-text/80 mb-1">Send us an email for any inquiries.</p>
+                                <a href="mailto:hello@theblendrack.com" class="text-brand-brown hover:underline">hello@theblendrack.com</a>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-instagram w-6 h-6 mr-4 text-brand-brown flex-shrink-0 mt-1"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+                            <div>
+                                <h3 class="text-xl font-serif font-semibold">Instagram</h3>
+                                <p class="text-brand-text/80 mb-1">Follow us for style inspiration.</p>
+                                <a href="https://www.instagram.com/theblendrack" target="_blank" class="text-brand-brown hover:underline">@theblendrack</a>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-map-pin w-6 h-6 mr-4 text-brand-brown flex-shrink-0 mt-1"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                            <div>
+                                <h3 class="text-xl font-serif font-semibold">Store Location</h3>
+                                <p class="text-brand-text/80">Plot 123, ABC Street,<br>Karachi, Pakistan</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-brand-black text-brand-beige">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <!-- Brand Info -->
+                <div>
+                    <!-- Logo in Footer -->
+                    <a href="#" data-page="home" class="text-2xl font-bold flex items-center space-x-2 text-white mb-4">
+                        <img src="WhatsApp Image 2025-10-26 at 12.10.07 AM.jpeg" alt="The Blend Rack Logo" class="w-32 h-auto filter brightness-150">
+                    </a>
+                    <p class="text-sm text-brand-beige/70 mb-4">Where Comfort Meets Class.</p>
+                    <div class="flex flex-col space-y-1">
+                        <a href="mailto:hello@theblendrack.com" class="text-sm text-brand-beige/70 hover:text-white hover:underline">hello@theblendrack.com</a>
+                        <div class="flex space-x-4 pt-2">
+                             <!-- Social Links -->
+                            <a href="#" class="text-brand-beige/70 hover:text-white transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-instagram"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg></a>
+                            <a href="#" class="text-brand-beige/70 hover:text-white transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-facebook"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="text-lg font-semibold text-white mb-4">Quick Links</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" data-page="home" class="text-brand-beige/70 hover:text-white hover:underline">Home</a></li>
+                        <li><a href="#" data-page="shop" data-filter="men" class="text-brand-beige/70 hover:text-white hover:underline">Men's</a></li>
+                        <li><a href="#" data-page="shop" data-filter="women" class="text-brand-beige/70 hover:text-white hover:underline">Women's</a></li>
+                        <li><a href="#" data-page="about" class="text-brand-beige/70 hover:text-white hover:underline">About Us</a></li>
+                        <li><a href="#" data-page="contact" class="text-brand-beige/70 hover:text-white hover:underline">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Help -->
+                <div>
+                    <h4 class="text-lg font-semibold text-white mb-4">Help</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-brand-beige/70 hover:text-white hover:underline">Shipping & Returns</a></li>
+                        <li><a href="#" class="text-brand-beige/70 hover:text-white hover:underline">FAQ</a></li>
+                        <li><a href="#" class="text-brand-beige/70 hover:text-white hover:underline">Size Guide</a></li>
+                        <li><a href="#" class="text-brand-beige/70 hover:text-white hover:underline">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Placeholder for future content -->
+                <div>
+                    <h4 class="text-lg font-semibold text-white mb-4">Need Assistance?</h4>
+                    <p class="text-brand-beige/70 text-sm">Our support team is available Mon-Fri, 9am-5pm.</p>
+                </div>
+            </div>
+            <div class="border-t border-brand-beige/20 mt-8 pt-8 text-center text-sm text-brand-beige/50">
+                &copy; 2025 The Blend Rack. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- JavaScript -->
+    <script>
+        // --- Mock Product Data ---
+        const productData = [
+            {
+                id: 1,
+                name: "Classic Beige Cotton Shirt",
+                price: 2999,
+                category: "men",
+                images: [
+                    "https://placehold.co/600x800/d4c8be/333333?text=Beige+Shirt+Front",
+                    "https://placehold.co/600x800/d4c8be/333333?text=Beige+Shirt+Back",
+                    "https://placehold.co/600x800/d4c8be/333333?text=Fabric+Close-up",
+                    "https://placehold.co/600x800/d4c8be/333333?text=On+Model"
+                ],
+                sizes: ["S", "M", "L", "XL"],
+                description: "<p>A timeless classic for any wardrobe. Our Beige Cotton Shirt is made from 100% premium, breathable cotton, offering both comfort and style.</p><ul class='list-disc list-inside mt-2'><li><strong>Fit:</strong> Regular Fit</li><li><strong>Fabric:</strong> 100% Premium Cotton</li><li><strong>Care:</strong> Machine wash cold, tumble dry low.</li></ul>"
+            },
+            {
+                id: 2,
+                name: "Women's Oversized White Shirt",
+                price: 3499,
+                category: "women",
+                images: [
+                    "https://placehold.co/600x800/f5f5f5/333333?text=White+Oversized+Front",
+                    "https://placehold.co/600x800/f5f5f5/333333?text=White+Oversized+Side",
+                    "https://placehold.co/600x800/f5f5f5/333333?text=On+Model"
+                ],
+                sizes: ["S", "M", "L"],
+                description: "<p>The perfect blend of chic and comfort. This Oversized White Shirt can be dressed up or down, made from a soft-touch cotton blend.</p><ul class='list-disc list-inside mt-2'><li><strong>Fit:</strong> Oversized</li><li><strong>Fabric:</strong> 70% Cotton, 30% Lyocell</li><li><strong>Care:</strong> Machine wash cold.</li></ul>"
+            },
+            {
+                id: 3,
+                name: "Unisex Navy Linen Shirt",
+                price: 3999,
+                category: "unisex",
+                images: [
+                    "https://placehold.co/600x800/3a3f51/ffffff?text=Navy+Linen+Shirt",
+                    "https://placehold.co/600x800/3a3f51/ffffff?text=Fabric+Close-up",
+                    "https://placehold.co/600x800/3a3f51/ffffff?text=On+Model"
+                ],
+                sizes: ["M", "L", "XL"],
+                description: "<p>Stay cool with our Navy Linen Shirt. Made from 100% pure linen, it's the ideal choice for summer days and nights. A perfect relaxed fit for everyone.</p><ul class='list-disc list-inside mt-2'><li><strong>Fit:</strong> Relaxed Fit (Unisex)</li><li><strong>Fabric:</strong> 100% Linen</li><li><strong>Care:</strong> Hand wash recommended.</li></ul>"
+            },
+            {
+                id: 4,
+                name: "Classic Black Semi-Formal",
+                price: 3199,
+                category: "men",
+                images: [
+                    "https://placehold.co/600x800/1a1a1a/ffffff?text=Black+Shirt+Front",
+                    "https://placehold.co/600x800/1a1a1a/ffffff?text=On+Model"
+                ],
+                sizes: ["S", "M", "L", "XL", "XXL"],
+                description: "<p>A staple for every man. Our Classic Black Shirt features a modern slim fit and a crisp collar, perfect for semi-formal events.</p><ul class='list-disc list-inside mt-2'><li><strong>Fit:</strong> Slim Fit</li><li><strong>Fabric:</strong> 98% Cotton, 2% Elastane</li><li><strong>Care:</strong> Machine wash cold.</li></ul>"
+            },
+            // Add more products as needed
+            {
+                id: 5,
+                name: "Women's Striped Linen Blend",
+                price: 3299,
+                category: "women",
+                images: [
+                    "https://placehold.co/600x800/f0eade/333333?text=Striped+Shirt",
+                    "https://placehold.co/600x800/f0eade/333333?text=On+Model"
+                ],
+                sizes: ["S", "M", "L"],
+                description: "<p>An airy, vertical-striped shirt in a breathable linen-cotton blend. Perfect for a brunch or a beach day.</p><ul class='list-disc list-inside mt-2'><li><strong>Fit:</strong> Regular Fit</li><li><strong>Fabric:</strong> 55% Linen, 45% Cotton</li><li><strong>Care:</strong> Machine wash cold.</li></ul>"
+            },
+            {
+                id: 6,
+                name: "Men's Olive Green Utility Shirt",
+                price: 3799,
+                category: "men",
+                images: [
+                    "https://placehold.co/600x800/556b2f/ffffff?text=Olive+Shirt",
+                    "https://placehold.co/600x800/556b2f/ffffff?text=Pocket+Detail"
+                ],
+                sizes: ["M", "L", "XL"],
+                description: "<p>A rugged yet refined utility shirt in a versatile olive green. Features two chest pockets and durable twill fabric.</p><ul class='list-disc list-inside mt-2'><li><strong>Fit:</strong> Standard Fit</li><li><strong>Fabric:</strong> 100% Cotton Twill</li><li><strong>Care:</strong> Machine wash warm.</li></ul>"
+            },
+            {
+                id: 7,
+                name: "Unisex Oversized Graphic Tee",
+                price: 2499,
+                category: "unisex",
+                images: [
+                    "https://placehold.co/600x800/eeeeee/333333?text=Graphic+Tee",
+                    "https://placehold.co/600x800/eeeeee/333333?text=Tee+Back"
+                ],
+                sizes: ["S", "M", "L", "XL"],
+                description: "<p>A comfortable, oversized graphic tee in heavyweight cotton. Perfect for a casual, streetwear-inspired look.</p><ul class='list-disc list-inside mt-2'><li><strong>Fit:</strong> Oversized (Unisex)</li><li><strong>Fabric:</strong> 100% Heavyweight Cotton</li><li><strong>Care:</strong> Machine wash cold.</li></ul>"
+            },
+        ];
+
+        // --- DOM Elements ---
+        const pages = document.querySelectorAll('.page-content');
+        // Removed: const navLinks = document.querySelectorAll('.nav-link'); 
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const closeMenuBtn = document.getElementById('close-menu-btn'); 
+        const mobileMenu = document.getElementById('mobile-menu');
+        const productGrid = document.getElementById('product-grid');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const cartCountEl = document.getElementById('cart-count');
+        
+        // Product Page Elements
+        const productPage = document.getElementById('page-product');
+        const mainImage = document.getElementById('product-main-image');
+        const thumbGrid = document.getElementById('product-thumbnail-grid');
+        const productTitle = document.getElementById('product-title');
+        const productPrice = document.getElementById('product-price');
+        const productSizes = document.getElementById('product-sizes');
+        const productDesc = document.getElementById('product-description');
+        const addToCartBtn = document.getElementById('add-to-cart-btn');
+
+        // Forms
+        const newsletterForm = document.getElementById('newsletter-form');
+        const contactForm = document.getElementById('contact-form');
+        
+        // --- State ---
+        let cartCount = 0;
+        let activeFilter = 'all';
+
+        // --- Functions ---
+        
+        /**
+         * Toggles the mobile menu open or closed with a slide transition.
+         * @param {boolean} forceClose - If true, forces the menu to close.
+         */
+        function toggleMobileMenu(forceClose = false) {
+            if (forceClose || mobileMenu.classList.contains('open')) {
+                // Closing
+                mobileMenu.classList.remove('open');
+                // Wait for transition to finish (0.4s) before hiding completely
+                setTimeout(() => { mobileMenu.classList.add('hidden'); }, 400); 
+            } else {
+                // Opening
+                mobileMenu.classList.remove('hidden');
+                // Add 'open' class after display: block is applied
+                setTimeout(() => { mobileMenu.classList.add('open'); }, 10);
+            }
+        }
+
+        /**
+         * Shows a specific page by ID and hides all others.
+         * @param {string} pageId - The ID of the page to show (e.g., 'page-home').
+         */
+        function showPage(pageId) {
+            // Hide all pages
+            pages.forEach(page => page.classList.add('hidden'));
+            
+            // Show the target page
+            const targetPage = document.getElementById(`page-${pageId}`);
+            if (targetPage) {
+                targetPage.classList.remove('hidden');
+            }
+            
+            // Close mobile menu if open
+            if (mobileMenu.classList.contains('open')) {
+                toggleMobileMenu(true); 
+            }
+            
+            window.scrollTo(0, 0); // Scroll to top
+        }
+
+        /**
+         * Populates the shop page with product cards based on the active filter.
+         */
+        function populateShop() {
+            if (!productGrid) return;
+            productGrid.innerHTML = ''; // Clear grid
+            
+            const filteredProducts = productData.filter(product => 
+                activeFilter === 'all' || product.category === activeFilter
+            );
+            
+            if (filteredProducts.length === 0) {
+                productGrid.innerHTML = `<p class="text-brand-text/80 text-center col-span-full">No products found for this filter.</p>`;
+                return;
+            }
+
+            filteredProducts.forEach(product => {
+                const card = `
+                    <div class="product-card bg-white rounded-xl shadow-lg overflow-hidden group transition-all duration-300 transform hover:shadow-xl">
+                        <div class="relative overflow-hidden h-72">
+                            <img src="${product.images[0]}" alt="${product.name}" class="product-image w-full h-full object-cover transition-transform duration-500 ease-in-out">
+                            <button data-page="product" data-id="${product.id}" class="quick-view absolute bottom-0 left-1/2 -translate-x-1/2 w-3/4 bg-white text-brand-black py-2 px-4 rounded-full font-semibold shadow-xl opacity-0 group-hover:opacity-100 group-hover:bottom-6 transition-all duration-300">
+                                View Details
+                            </button>
+                        </div>
+                        <div class="p-4 text-center">
+                            <h3 class="text-lg font-medium text-brand-text truncate">${product.name}</h3>
+                            <p class="text-brand-brown font-semibold mt-1">PKR ${product.price.toLocaleString()}</p>
+                        </div>
+                    </div>
+                `;
+                productGrid.innerHTML += card;
+            });
+        }
+        
+        /**
+         * Populates the product detail page with specific product info.
+         * @param {string} productId - The ID of the product to show.
+         */
+        function populateProductPage(productId) {
+            const product = productData.find(p => p.id == productId);
+            if (!product) return;
+
+            // Set main image
+            mainImage.src = product.images[0];
+            mainImage.alt = product.name;
+
+            // Populate thumbnails
+            thumbGrid.innerHTML = '';
+            product.images.forEach((imgSrc, index) => {
+                const thumbnailElement = document.createElement('button');
+                thumbnailElement.className = `thumbnail-btn border-2 ${index === 0 ? 'border-brand-brown' : 'border-transparent'} rounded-md overflow-hidden focus:outline-none w-16 h-20 flex-shrink-0`;
+                thumbnailElement.innerHTML = `<img src="${imgSrc}" alt="Thumbnail ${index + 1}" class="w-full h-full object-cover">`;
+                
+                thumbnailElement.addEventListener('click', () => {
+                    // Update main image
+                    mainImage.src = imgSrc;
+                    
+                    // Update active thumbnail border
+                    thumbGrid.querySelectorAll('.thumbnail-btn').forEach(btn => {
+                        btn.classList.remove('border-brand-brown');
+                        btn.classList.add('border-transparent');
+                    });
+                    thumbnailElement.classList.add('border-brand-brown');
+                    thumbnailElement.classList.remove('border-transparent');
+                });
+
+                thumbGrid.appendChild(thumbnailElement);
+            });
+            
+            // Populate details
+            productTitle.textContent = product.name;
+            productPrice.textContent = `PKR ${product.price.toLocaleString()}`;
+            productDesc.innerHTML = product.description;
+            
+            // Populate sizes
+            productSizes.innerHTML = '';
+            product.sizes.forEach((size, index) => {
+                const sizeBtn = document.createElement('button');
+                sizeBtn.textContent = size;
+                sizeBtn.className = `size-btn 
+                    border-2 
+                    ${index === 0 ? 'bg-brand-brown text-white border-brand-brown' : 'bg-white text-brand-text border-brand-brown/30'} 
+                    w-12 h-12 rounded-lg 
+                    font-medium text-sm
+                    transition-all duration-200 
+                    hover:bg-brand-brown hover:text-white hover:border-brand-brown`;
+
+                sizeBtn.addEventListener('click', (e) => {
+                    // Update active size (reset all first)
+                    productSizes.querySelectorAll('.size-btn').forEach(btn => {
+                        btn.classList.remove('bg-brand-brown', 'text-white', 'border-brand-brown');
+                        btn.classList.add('bg-white', 'text-brand-text', 'border-brand-brown/30');
+                    });
+                    // Set active size
+                    e.target.classList.add('bg-brand-brown', 'text-white', 'border-brand-brown');
+                    e.target.classList.remove('bg-white', 'text-brand-text', 'border-brand-brown/30');
+                });
+                
+                productSizes.appendChild(sizeBtn);
+            });
+            
+            // Update Add to Cart button
+            addToCartBtn.dataset.id = product.id;
+
+            // Show the product page
+            showPage('product');
+        }
+        
+        /**
+         * Updates the cart count.
+         */
+        function updateCart() {
+            cartCountEl.textContent = cartCount;
+            cartCountEl.classList.remove('animate-bounce');
+            void cartCountEl.offsetWidth; // Trigger reflow
+            cartCountEl.classList.add('animate-bounce');
+            setTimeout(() => cartCountEl.classList.remove('animate-bounce'), 500);
+        }
+
+        // --- Event Listeners ---
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            populateShop();
+            showPage('home'); // Show home page on load
+        });
+        
+        // Mobile Menu Toggle
+        mobileMenuBtn.addEventListener('click', () => {
+            toggleMobileMenu();
+        });
+        
+        // New Close Button Listener
+        closeMenuBtn.addEventListener('click', () => {
+            toggleMobileMenu(true);
+        });
+
+        // Navigation Handler (Delegation)
+        document.body.addEventListener('click', (e) => {
+            const navLink = e.target.closest('[data-page]');
+            if (navLink) {
+                e.preventDefault();
+                const page = navLink.dataset.page;
+                
+                if (page === 'product') {
+                    const productId = navLink.dataset.id;
+                    if (productId) {
+                        populateProductPage(productId);
+                    }
+                } else {
+                    showPage(page);
+                    
+                    const filter = navLink.dataset.filter;
+                    if (filter) {
+                        activeFilter = filter;
+                        populateShop();
+                        // Update filter button active state for shop page
+                        filterBtns.forEach(btn => {
+                            btn.classList.toggle('bg-brand-brown', btn.dataset.filter === filter);
+                            btn.classList.toggle('text-white', btn.dataset.filter === filter);
+                            btn.classList.toggle('bg-brand-beige', btn.dataset.filter !== filter);
+                            btn.classList.toggle('text-brand-text', btn.dataset.filter !== filter);
+                        });
+                    }
+                }
+            }
+        });
+        
+        // Shop Filters
+        filterBtns.forEach(button => {
+            button.addEventListener('click', () => {
+                activeFilter = button.dataset.filter;
+                // Update active state
+                filterBtns.forEach(btn => {
+                    btn.classList.toggle('bg-brand-brown', btn === button);
+                    btn.classList.toggle('text-white', btn === button);
+                    btn.classList.toggle('bg-brand-beige', btn !== button);
+                    btn.classList.toggle('text-brand-text', btn !== button);
+                });
+                populateShop();
+            });
+        });
+        
+        // Add to Cart
+        addToCartBtn.addEventListener('click', () => {
+            // Check if a size is selected (basic validation)
+            const selectedSize = productSizes.querySelector('.size-btn.bg-brand-brown');
+            if (!selectedSize) {
+                // Instead of alert(), temporarily change button text to indicate error
+                addToCartBtn.textContent = 'Please Select Size!';
+                addToCartBtn.classList.add('bg-red-500');
+                setTimeout(() => {
+                    addToCartBtn.textContent = 'Add to Cart';
+                    addToCartBtn.classList.remove('bg-red-500');
+                }, 1500);
+                return;
+            }
+
+            cartCount++;
+            updateCart();
+            
+            addToCartBtn.textContent = 'Added!';
+            setTimeout(() => {
+                addToCartBtn.textContent = 'Add to Cart';
+            }, 1500);
+        });
+
+        // Form Submissions
+        newsletterForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            document.getElementById('newsletter-success').classList.remove('hidden');
+            newsletterForm.reset();
+            setTimeout(() => document.getElementById('newsletter-success').classList.add('hidden'), 3000);
+        });
+
+        contactForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            document.getElementById('contact-success').classList.remove('hidden');
+            contactForm.reset();
+            setTimeout(() => document.getElementById('contact-success').classList.add('hidden'), 3000);
+        });
+        
+    </script>
+
+</body>
+</html>
